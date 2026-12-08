@@ -5,6 +5,7 @@ import { clip, FilmMonitor } from '../features/footage'
 import { PropRack, toolForKey } from '../features/props'
 import { Transport, useStudio } from '../features/performance'
 import { CueList, PunchControls, Timeline } from '../features/review'
+import { RepairPanel, useRepair } from '../features/repair'
 import { ExportAction, useDelivery } from '../features/delivery'
 
 const fullFilm = { start: 0, end: FILM_DURATION }
@@ -12,6 +13,7 @@ const fullFilm = { start: 0, end: FILM_DURATION }
 export function Workspace() {
   const studio = useStudio()
   const delivery = useDelivery()
+  const repair = useRepair()
   const [span, setSpan] = useState<Span | null>(null)
   const recording = studio.mode === 'record' || studio.mode === 'punch'
   const occupied = studio.mode !== 'idle' || delivery.running
@@ -75,6 +77,7 @@ export function Workspace() {
             onPlay={(selected) => void studio.start('play', selected)}
             onPunch={(selected) => void studio.start('punch', selected)} />
         </div>
+        <RepairPanel repair={repair} locked={occupied} onCommit={studio.commitRepair} />
         <p className="status-line" role="status">{delivery.message || studio.message}</p>
       </main>
     </>

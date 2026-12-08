@@ -1,4 +1,4 @@
-import { FILM_DURATION, type Sound, type Tool } from '../../../shared/timeline'
+import { FILM_DURATION, type MasterPatch, type Sound, type Tool } from '../../../shared/timeline'
 import { soundLengths } from '../model/catalog'
 import { mixRate, synthesize } from './synthesize'
 
@@ -11,7 +11,7 @@ export function soundBounds(sound: Sound) {
   }
 }
 
-export function makeMix(sounds: readonly Sound[]) {
+export function makeMix(sounds: readonly Sound[], patch?: MasterPatch) {
   const length = Math.round(FILM_DURATION * mixRate)
   const tracks: Record<Tool, Float32Array> = {
     step: new Float32Array(length),
@@ -35,6 +35,14 @@ export function makeMix(sounds: readonly Sound[]) {
   const master = new Float32Array(length)
   for (let index = 0; index < length; index++) {
     master[index] = Math.tanh(tracks.step[index] + tracks.cloth[index] + tracks.drop[index])
+  }
+  // 修复补丁：只覆盖受损窗口，主输出与落物轨同时替换，保证回放、导出与波形一致
+  if (patch) {
+    for (let index = patch.startSample; index < patch.endSample && index < length; index++) {
+      const value = patch.samples[index - patch.startSample] ?? 0
+      master[index] = value
+      tracks.drop[index] = value
+    }
   }
   return { master, tracks }
 }

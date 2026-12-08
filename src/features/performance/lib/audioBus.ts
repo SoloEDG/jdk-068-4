@@ -27,6 +27,14 @@ export class AudioBus {
     return now
   }
 
+  /** 在同一时间轴上播放指定母带的一个分段（用于原时码试听）。 */
+  playSegment(context: AudioContext, samples: Float32Array, from: number, duration: number) {
+    this.stop()
+    const node = this.source(context, samples)
+    this.playback = node
+    node.start(context.currentTime, Math.max(0, from), duration)
+  }
+
   async hit(sound: Sound) {
     const context = await this.ready()
     if (context.state !== 'running') return

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { FILM_DURATION, type Sound, type Span, type Tool } from '../../../shared/timeline'
+import { FILM_DURATION, type Sound, type Span, type Take, type Tool } from '../../../shared/timeline'
 import { surfaceAt } from '../../footage'
 import { makeMix } from '../../props'
 import { AudioBus } from '../lib/audioBus'
@@ -30,7 +30,7 @@ export function useStudio() {
   const animation = useRef(0)
   const idleLight = useRef(0)
   const take = compare === 'A' && pair.previous ? pair.previous : pair.current
-  const mix = useMemo(() => makeMix(take.sounds), [take])
+  const mix = useMemo(() => makeMix(take.sounds, take.masterPatch), [take])
   const visibleMix = useMemo(() => {
     if (mode === 'record') return makeMix(liveSounds)
     if (mode === 'punch' && activeRun.current) return makeMix(commitPunch(pair.current.sounds, liveSounds, activeRun.current.span))
@@ -117,6 +117,14 @@ export function useStudio() {
     setTime(Math.max(0, Math.min(next, FILM_DURATION)))
   }
 
+  /** 接收削顶修复结果：A 保留受损录次，B 为修复录次，便于原时码 A/B 试听。 */
+  function commitRepair(repaired: Take) {
+    stop()
+    setPair({ previous: { number: pair.current.number, sounds: pair.current.sounds }, current: repaired })
+    setCompare('B')
+    setMessage('削顶修复已提交为新录次，可切换 A 修正前 / B 当前 在原时码试听。')
+  }
+
   useEffect(() => () => {
     request.current += 1
     cancelAnimationFrame(animation.current)
@@ -125,5 +133,5 @@ export function useStudio() {
     bus.dispose()
   }, [bus])
 
-  return { active, compare, hit, liveSounds, message, mix, mode, pair, power, seek, setCompare, start, stop, take, time, visibleMix }
+  return { active, compare, commitRepair, hit, liveSounds, message, mix, mode, pair, power, seek, setCompare, start, stop, take, time, visibleMix }
 }

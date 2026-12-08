@@ -14,7 +14,12 @@ export type Sound = {
   end?: number
 }
 export type Cue = { label: string; tool: Tool; time: number }
-export type Take = { number: number; sounds: Sound[] }
+export type MasterPatch = {
+  startSample: number
+  endSample: number
+  samples: Float32Array
+}
+export type Take = { number: number; sounds: Sound[]; masterPatch?: MasterPatch }
 
 export const toolLabels: Record<Tool, string> = {
   step: '脚步',
